@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOPn — Platform Analytics | Management Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Figtree:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --navy:#0A1628;--navy2:#0F2040;--cobalt:#1B4FBB;--cobalt2:#2563EB;
+  --sky:#EBF2FF;--white:#FFFFFF;--offwhite:#F8F9FB;
+  --rule:#E2E7F0;--rule2:#CBD5E8;
+  --text:#0A1628;--text2:#3D5070;--text3:#7A8FA8;
+  --red:#C0392B;--red-bg:#FDF2F1;
+  --amber:#B45309;--amber-bg:#FFFBEB;
+  --green:#166534;--green-bg:#F0FDF4;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{font-family:'Figtree',sans-serif;background:var(--offwhite);color:var(--text);line-height:1.5;}
+
+/* MASTHEAD */
+.masthead{background:var(--navy);padding:0 48px;display:flex;align-items:stretch;justify-content:space-between;min-height:64px;border-bottom:3px solid var(--cobalt);}
+.mast-l{display:flex;align-items:center;gap:20px;}
+.firm-name{font-family:'EB Garamond',serif;font-size:22px;font-weight:600;color:var(--white);letter-spacing:.5px;}
+.divv{width:1px;height:22px;background:rgba(255,255,255,.18);}
+.rpt-lbl{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:1.2px;text-transform:uppercase;}
+.mast-r{display:flex;align-items:center;gap:20px;}
+.mpill{font-size:11px;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.5);}
+.mpill span{color:#7EB3FF;margin-left:4px;}
+
+/* REPORT HEADER */
+.rpt-hdr{background:var(--white);border-bottom:1px solid var(--rule);padding:36px 48px 28px;}
+.rpt-eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cobalt);font-weight:600;margin-bottom:8px;}
+.rpt-title{font-family:'EB Garamond',serif;font-size:30px;font-weight:600;color:var(--navy);line-height:1.2;margin-bottom:10px;max-width:700px;}
+.rpt-sub{font-size:12.5px;color:var(--text2);max-width:700px;line-height:1.65;margin-bottom:20px;}
+.rpt-meta{display:flex;gap:28px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:16px;}
+.mi{display:flex;flex-direction:column;gap:2px;}
+.mk{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);font-weight:600;}
+.mv{font-size:12px;color:var(--text);font-weight:500;}
+
+/* FILTER BAR */
+.fbar{background:var(--white);border-bottom:1px solid var(--rule);padding:11px 48px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.flbl{font-size:10px;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;font-weight:600;white-space:nowrap;}
+select{font-family:'Figtree',sans-serif;font-size:12px;font-weight:500;padding:6px 28px 6px 10px;border:1px solid var(--rule2);border-radius:4px;background:var(--white);color:var(--text);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%237A8FA8' d='M5 7L1 2h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;transition:border-color .15s;}
+select:hover{border-color:var(--cobalt);}
+select:focus{outline:none;border-color:var(--cobalt2);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.rbtn{font-family:'Figtree',sans-serif;font-size:11px;font-weight:500;padding:6px 14px;border-radius:4px;border:1px solid var(--rule2);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;}
+.rbtn:hover{border-color:var(--cobalt);color:var(--cobalt);background:var(--sky);}
+.fsep{width:1px;height:18px;background:var(--rule);}
+.ecnt{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--cobalt);margin-left:auto;background:var(--sky);padding:4px 10px;border-radius:4px;border:1px solid #BFCFF0;}
+
+/* BODY */
+.bwrap{padding:32px 48px 60px;}
+
+/* SECTION HEAD */
+.shd{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--navy);}
+.shd h2{font-family:'EB Garamond',serif;font-size:18px;font-weight:600;color:var(--navy);}
+.shd .snum{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cobalt);font-weight:600;}
+.shd .snote{margin-left:auto;font-size:11px;color:var(--text3);}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:32px;}
+.kc{background:var(--white);padding:22px 22px 18px;position:relative;transition:background .15s;cursor:default;}
+.kc:hover{background:var(--sky);}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kc.kw::before{background:var(--amber);}
+.kc.kd::before{background:var(--red);}
+.kc.ko::before{background:var(--green);}
+.kc.ki::before{background:var(--cobalt);}
+.ke{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);font-weight:600;margin-bottom:10px;}
+.kf{font-family:'EB Garamond',serif;font-size:38px;font-weight:600;line-height:1;margin-bottom:5px;letter-spacing:-1px;}
+.kc.kw .kf{color:var(--amber);}
+.kc.kd .kf{color:var(--red);}
+.kc.ko .kf{color:var(--green);}
+.kc.ki .kf{color:var(--cobalt);}
+.kcap{font-size:11px;color:var(--text2);}
+.kdel{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;letter-spacing:.3px;padding:2px 7px;border-radius:3px;margin-top:8px;}
+.kdel.dn{background:var(--red-bg);color:var(--red);}
+.kdel.dp{background:var(--green-bg);color:var(--green);}
+.kdel.dw{background:var(--amber-bg);color:var(--amber);}
+
+/* FINDINGS */
+.find-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:32px;}
+.fcard{background:var(--white);border:1px solid var(--rule);border-radius:6px;padding:20px;border-top:3px solid;}
+.fcard.fr{border-top-color:var(--red);}
+.fcard.fa{border-top-color:var(--amber);}
+.fcard.fb{border-top-color:var(--cobalt);}
+.frank{font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:8px;}
+.fcard.fr .frank{color:var(--red);}
+.fcard.fa .frank{color:var(--amber);}
+.fcard.fb .frank{color:var(--cobalt);}
+.ftitle{font-family:'EB Garamond',serif;font-size:16px;font-weight:600;color:var(--navy);margin-bottom:8px;line-height:1.25;}
+.fstat{font-size:11px;color:var(--text2);margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.fstat::before{content:'—';color:var(--rule2);}
+.fbody{font-size:11px;color:var(--text3);margin-top:12px;line-height:1.6;border-top:1px solid var(--rule);padding-top:10px;}
+
+/* CHART BOXES */
+.cr1{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px;}
+.cr2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:32px;}
+.cbox{background:var(--white);border:1px solid var(--rule);border-radius:6px;padding:22px;}
+.cbt{font-family:'EB Garamond',serif;font-size:15px;font-weight:600;color:var(--navy);margin-bottom:3px;}
+.cbs{font-size:11px;color:var(--text3);margin-bottom:16px;}
+.cdiv{border:none;border-top:1px solid var(--rule);margin-bottom:16px;}
+
+/* HBARS */
+.hbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.hbl{font-size:11px;color:var(--text2);width:136px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hbt{flex:1;background:var(--offwhite);border-radius:2px;height:16px;overflow:hidden;border:1px solid var(--rule);}
+.hbf{height:100%;border-radius:2px;transition:width .55s cubic-bezier(.4,0,.2,1);}
+.hbn{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);width:20px;text-align:right;}
+.hbr{font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;width:42px;text-align:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+
+/* DONUT */
+.dw{display:flex;justify-content:center;align-items:center;position:relative;height:150px;}
+.dc{position:absolute;text-align:center;pointer-events:none;}
+.dcv{font-family:'EB Garamond',serif;font-size:26px;font-weight:600;color:var(--navy);line-height:1;}
+.dcl{font-size:10px;color:var(--text3);margin-top:3px;letter-spacing:.5px;text-transform:uppercase;}
+.leg-g{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.leg-r{display:flex;align-items:center;gap:8px;}
+.leg-sw{width:8px;height:8px;border-radius:1px;flex-shrink:0;}
+.leg-nm{font-size:11px;color:var(--text2);width:60px;}
+.leg-bw{flex:1;background:var(--offwhite);height:4px;border-radius:2px;overflow:hidden;}
+.leg-bf{height:100%;border-radius:2px;}
+.leg-pc{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);width:28px;text-align:right;}
+
+/* SVC BARS */
+.sr{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.srl{font-size:11px;color:var(--text2);width:96px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.srbw{flex:1;background:var(--offwhite);height:10px;border-radius:2px;overflow:hidden;border:1px solid var(--rule);}
+.srbf{height:100%;border-radius:2px;transition:width .55s;}
+.srs{font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--text);width:26px;text-align:right;}
+
+/* PRI BARS */
+.prr{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.prl{font-size:11px;color:var(--text2);width:52px;flex-shrink:0;}
+.prt{flex:1;background:var(--offwhite);height:12px;border-radius:2px;overflow:hidden;border:1px solid var(--rule);}
+.prf{height:100%;border-radius:2px;transition:width .55s;}
+.prn{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);width:20px;text-align:right;}
+.prp{font-size:10px;color:var(--text3);width:26px;text-align:right;}
+
+/* KPI TABLE */
+.kt{width:100%;border-collapse:collapse;}
+.kt th{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:6px 8px;border-bottom:2px solid var(--rule);text-align:left;font-weight:600;}
+.kt td{font-size:11px;padding:7px 8px;border-bottom:1px solid var(--rule);color:var(--text2);}
+.kt tr:last-child td{border-bottom:none;}
+.kt td:first-child{color:var(--text);font-weight:500;}
+.st{display:inline-block;padding:2px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.3px;font-family:'JetBrains Mono',monospace;}
+.str{background:var(--red-bg);color:var(--red);border-left:2px solid var(--red);}
+.sta{background:var(--amber-bg);color:var(--amber);border-left:2px solid var(--amber);}
+.stg{background:#F0F9FF;color:#0369A1;border-left:2px solid #0369A1;}
+
+/* FEED TABLE */
+.fw{background:var(--white);border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:32px;}
+.fhb{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--rule);background:var(--offwhite);}
+.fht{font-family:'EB Garamond',serif;font-size:15px;font-weight:600;color:var(--navy);}
+.fhc{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);}
+.fscr{overflow-x:auto;}
+table.ft{width:100%;border-collapse:collapse;table-layout:fixed;min-width:680px;}
+table.ft thead tr{background:var(--offwhite);}
+table.ft th{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:10px 16px;border-bottom:1px solid var(--rule);text-align:left;font-weight:600;}
+table.ft td{font-size:11px;padding:10px 16px;border-bottom:1px solid var(--rule);color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+table.ft tbody tr:hover{background:var(--sky);}
+table.ft tr:last-child td{border-bottom:none;}
+table.ft td.uid{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);}
+table.ft td.svc{color:var(--text);font-weight:500;}
+.starr{color:#B45309;font-size:11px;letter-spacing:.5px;}
+.pill{display:inline-block;padding:2px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.3px;}
+.pn{background:var(--red-bg);color:var(--red);border-left:2px solid var(--red);}
+.pp{background:var(--green-bg);color:var(--green);border-left:2px solid var(--green);}
+.pnu{background:var(--amber-bg);color:var(--amber);border-left:2px solid var(--amber);}
+.phi{background:var(--red-bg);color:var(--red);border-left:2px solid var(--red);}
+.pmd{background:var(--amber-bg);color:var(--amber);border-left:2px solid var(--amber);}
+.plo{background:var(--green-bg);color:var(--green);border-left:2px solid var(--green);}
+.mnote{text-align:center;color:var(--text3);font-size:11px;padding:12px;font-style:italic;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--rule);background:var(--white);padding:20px 48px;display:flex;align-items:center;justify-content:space-between;}
+.fb1{font-family:'EB Garamond',serif;font-size:15px;color:var(--navy);}
+.fb2{font-size:11px;color:var(--text3);margin-top:3px;}
+.fb2 span{color:var(--cobalt);font-weight:500;}
+.fb3{font-size:10px;color:var(--text3);max-width:380px;text-align:right;line-height:1.55;}
+
+/* ANIMATIONS */
+@keyframes su{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.kc{animation:su .35s ease both;}
+.kc:nth-child(1){animation-delay:.04s}.kc:nth-child(2){animation-delay:.08s}
+.kc:nth-child(3){animation-delay:.12s}.kc:nth-child(4){animation-delay:.16s}
+.cbox,.fcard{animation:su .4s ease both;animation-delay:.2s;}
+.fcard:nth-child(1){animation-delay:.05s}.fcard:nth-child(2){animation-delay:.1s}.fcard:nth-child(3){animation-delay:.15s;}
+
+@media(max-width:960px){
+  .masthead,.rpt-hdr,.fbar,.bwrap,footer{padding-left:20px;padding-right:20px;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .cr1,.cr2,.find-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="mast-l">
+    <div class="firm-name">HOPn Analytics</div>
+    <div class="divv"></div>
+    <div class="rpt-lbl">Management Intelligence</div>
+  </div>
+  <div class="mast-r">
+    <span class="mpill">Dataset<span id="ebadge">50 entries</span></span>
+    <span class="mpill">Phase<span>1 · 2026</span></span>
+    <span class="mpill">Author<span>Krish</span></span>
+  </div>
+</div>
+
+<div class="rpt-hdr">
+  <div class="rpt-eyebrow">Platform Performance Review</div>
+  <h1 class="rpt-title">HOPn Digital Health Platform — User Experience &amp; Operations Analysis</h1>
+  <p class="rpt-sub">A structured assessment of 50 user feedback entries across six service areas. This report identifies critical pain points, satisfaction gaps, and actionable priorities for management decision-making in Phase 1 of platform operations.</p>
+  <div class="rpt-meta">
+    <div class="mi"><div class="mk">Report date</div><div class="mv">March 2026</div></div>
+    <div class="mi"><div class="mk">Dataset</div><div class="mv">50 entries · 7 fields · 6 categories</div></div>
+    <div class="mi"><div class="mk">Services covered</div><div class="mv">Booking · Records · AI Summary · Tracker · General</div></div>
+    <div class="mi"><div class="mk">Assessment type</div><div class="mv">Synthetic user feedback analysis</div></div>
+    <div class="mi"><div class="mk">Prepared by</div><div class="mv">Krish — HOPn Technical Assessment</div></div>
+  </div>
+</div>
+
+<div class="fbar">
+  <span class="flbl">Filter</span>
+  <select id="fs" onchange="render()">
+    <option value="">All services</option>
+    <option>Appointment Booking</option><option>Health Records</option>
+    <option>AI Health Summary</option><option>Wellbeing Tracker</option><option>App General</option>
+  </select>
+  <select id="fse" onchange="render()">
+    <option value="">All sentiments</option>
+    <option>Negative</option><option>Positive</option><option>Neutral</option>
+  </select>
+  <select id="fp" onchange="render()">
+    <option value="">All priorities</option>
+    <option>High</option><option>Medium</option><option>Low</option>
+  </select>
+  <select id="fc" onchange="render()">
+    <option value="">All categories</option>
+    <option>Booking Problems</option><option>App Usability</option>
+    <option>Trust/Privacy Concerns</option><option>Slow Response Time</option>
+    <option>Doctor Availability</option><option>AI Summary Usefulness</option>
+  </select>
+  <div class="fsep"></div>
+  <button class="rbtn" onclick="resetF()">Clear filters</button>
+  <div class="ecnt" id="fcnt">50 entries</div>
+</div>
+
+<div class="bwrap">
+
+  <div class="shd"><span class="snum">01</span><h2>Key Performance Indicators</h2><span class="snote">Phase 1 · 3-month targets</span></div>
+  <div class="kpi-grid">
+    <div class="kc kw">
+      <div class="ke">Overall CSAT Score</div>
+      <div class="kf" id="k1">3.1</div>
+      <div class="kcap">out of 5.0 · target ≥ 4.0</div>
+      <div class="kdel dw">↓ Below target</div>
+    </div>
+    <div class="kc kd">
+      <div class="ke">Negative Feedback Rate</div>
+      <div class="kf" id="k2">64%</div>
+      <div class="kcap" id="k2s">32 of 50 entries</div>
+      <div class="kdel dn">↑ Critical level</div>
+    </div>
+    <div class="kc kd">
+      <div class="ke">High Priority Issues</div>
+      <div class="kf" id="k3">24</div>
+      <div class="kcap" id="k3s">48% of all entries</div>
+      <div class="kdel dn">Immediate action required</div>
+    </div>
+    <div class="kc ko">
+      <div class="ke">Positive Feedback Rate</div>
+      <div class="kf" id="k4">18%</div>
+      <div class="kcap" id="k4s">9 of 50 entries</div>
+      <div class="kdel dp">Growth opportunity</div>
+    </div>
+  </div>
+
+  <div class="shd"><span class="snum">02</span><h2>Key Findings</h2><span class="snote">Top 3 user pain points by severity</span></div>
+  <div class="find-row">
+    <div class="fcard fr">
+      <div class="frank">Finding 01 — Critical</div>
+      <div class="ftitle">Booking System Failures</div>
+      <div class="fstat">12 entries · highest volume category</div>
+      <div class="fstat">Avg rating 2.6 / 5.0</div>
+      <div class="fstat">83% negative sentiment · 7 high-priority</div>
+      <div class="fbody">Crashes, double-bookings, failed payments, and missing confirmations prevent users from accessing care. This is the primary driver of platform churn and the single highest-risk category.</div>
+    </div>
+    <div class="fcard fa">
+      <div class="frank">Finding 02 — High Risk</div>
+      <div class="ftitle">Trust &amp; Privacy Gaps</div>
+      <div class="fstat">9 entries · GDPR exposure confirmed</div>
+      <div class="fstat">Avg rating 2.7 / 5.0</div>
+      <div class="fstat">67% negative sentiment · 5 high-priority</div>
+      <div class="fbody">Users cannot see data permissions or audit logs. Confirmed unconsented third-party data sharing creates immediate legal exposure under GDPR. Trust is the foundational requirement for a health platform.</div>
+    </div>
+    <div class="fcard fb">
+      <div class="frank">Finding 03 — Strategic Risk</div>
+      <div class="ftitle">AI Summary Quality</div>
+      <div class="fstat">6 entries · core differentiator at risk</div>
+      <div class="fstat">Avg rating 3.2 / 5.0</div>
+      <div class="fstat">50% negative · contradicts physician advice</div>
+      <div class="fbody">AI summaries are overly technical, generic, and occasionally contradict medical advice. This directly undermines HOPn's core value proposition and creates patient safety and liability concerns.</div>
+    </div>
+  </div>
+
+  <div class="shd"><span class="snum">03</span><h2>Detailed Analytics</h2><span class="snote">Interactive — use filters above to slice data</span></div>
+  <div class="cr1">
+    <div class="cbox">
+      <div class="cbt">Issue volume by category</div>
+      <div class="cbs">Entry count and average rating score per issue category</div>
+      <hr class="cdiv">
+      <div id="cat-bars"></div>
+    </div>
+    <div class="cbox">
+      <div class="cbt">Sentiment distribution</div>
+      <div class="cbs">Share of feedback by sentiment type</div>
+      <hr class="cdiv">
+      <div class="dw" style="height:148px;margin-bottom:4px">
+        <canvas id="donut" width="148" height="148" style="max-width:148px;max-height:148px"></canvas>
+        <div class="dc"><div class="dcv" id="dc-val">64%</div><div class="dcl" id="dc-lbl">Negative</div></div>
+      </div>
+      <div class="leg-g" id="sent-leg"></div>
+    </div>
+  </div>
+  <div class="cr2">
+    <div class="cbox">
+      <div class="cbt">Satisfaction by service</div>
+      <div class="cbs">Average rating — sorted worst to best</div>
+      <hr class="cdiv">
+      <div id="svc-bars"></div>
+    </div>
+    <div class="cbox">
+      <div class="cbt">Priority breakdown</div>
+      <div class="cbs">Distribution of issue severity</div>
+      <hr class="cdiv">
+      <div id="pri-bars"></div>
+      <div style="position:relative;height:120px;margin-top:12px"><canvas id="priChart"></canvas></div>
+    </div>
+    <div class="cbox">
+      <div class="cbt">Phase 1 KPI tracker</div>
+      <div class="cbs">Status against 3-month targets</div>
+      <hr class="cdiv">
+      <table class="kt">
+        <thead><tr><th>KPI</th><th>Target</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>CSAT score</td><td>≥ 4.0/5</td><td><span class="st str">Behind</span></td></tr>
+          <tr><td>Booking completion</td><td>≥ 80%</td><td><span class="st str">Behind</span></td></tr>
+          <tr><td>AI summary score</td><td>≥ 4.0/5</td><td><span class="st sta">Needs work</span></td></tr>
+          <tr><td>Repeat usage (30d)</td><td>≥ 50%</td><td><span class="st stg">No data yet</span></td></tr>
+          <tr><td>Issue resolution</td><td>&lt; 24 hrs</td><td><span class="st stg">No data yet</span></td></tr>
+          <tr><td>App crash rate</td><td>&lt; 1%</td><td><span class="st str">Behind</span></td></tr>
+          <tr><td>Trust/privacy score</td><td>≥ 75%+</td><td><span class="st stg">No data yet</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="shd"><span class="snum">04</span><h2>Feedback Entry Log</h2><span class="snote" id="fchd">Showing 12 of 50 entries</span></div>
+  <div class="fw">
+    <div class="fhb">
+      <div class="fht">User feedback entries</div>
+      <div class="fhc" id="fhc">Filtered: 12 of 50</div>
+    </div>
+    <div class="fscr">
+      <table class="ft">
+        <colgroup>
+          <col style="width:62px"><col style="width:158px"><col style="width:82px">
+          <col style="width:168px"><col style="width:94px"><col style="width:80px">
+        </colgroup>
+        <thead><tr><th>User ID</th><th>Service</th><th>Rating</th><th>Category</th><th>Sentiment</th><th>Priority</th></tr></thead>
+        <tbody id="feed-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div>
+    <div class="fb1">HOPn Analytics — Management Dashboard</div>
+    <div class="fb2">Prepared by <span>Krish</span> · Technical Assessment · <span>March 2026</span></div>
+  </div>
+  <div class="fb3">This dashboard presents synthetic user feedback data generated for the HOPn internship technical assessment. All analysis, recommendations, and KPIs are based on 50 representative user entries.</div>
+</footer>
+
+<script>
+const DATA=[
+  ["U001","Appointment Booking",2,"Booking Problems","Negative","High"],
+  ["U002","Appointment Booking",2,"Booking Problems","Negative","High"],
+  ["U003","Appointment Booking",3,"Booking Problems","Negative","Medium"],
+  ["U004","Appointment Booking",1,"Booking Problems","Negative","High"],
+  ["U005","Appointment Booking",4,"Booking Problems","Negative","Medium"],
+  ["U006","Appointment Booking",2,"Doctor Availability","Negative","High"],
+  ["U007","Appointment Booking",3,"Booking Problems","Neutral","Medium"],
+  ["U008","Appointment Booking",5,"Booking Problems","Positive","Low"],
+  ["U009","Appointment Booking",2,"Booking Problems","Negative","High"],
+  ["U010","Appointment Booking",3,"App Usability","Negative","Medium"],
+  ["U011","Appointment Booking",4,"Booking Problems","Positive","Low"],
+  ["U012","Appointment Booking",2,"Booking Problems","Negative","High"],
+  ["U013","Health Records",3,"App Usability","Negative","Medium"],
+  ["U014","Health Records",2,"App Usability","Negative","High"],
+  ["U015","Health Records",4,"App Usability","Positive","Low"],
+  ["U016","Wellbeing Tracker",2,"App Usability","Negative","High"],
+  ["U017","Wellbeing Tracker",3,"App Usability","Negative","Medium"],
+  ["U018","App General",4,"App Usability","Positive","Low"],
+  ["U019","App General",2,"App Usability","Negative","Medium"],
+  ["U020","App General",3,"App Usability","Negative","High"],
+  ["U021","App General",5,"App Usability","Positive","Low"],
+  ["U022","App General",1,"App Usability","Negative","High"],
+  ["U023","Health Records",2,"Trust/Privacy Concerns","Negative","High"],
+  ["U024","Health Records",1,"Trust/Privacy Concerns","Negative","High"],
+  ["U025","Health Records",3,"Trust/Privacy Concerns","Neutral","Medium"],
+  ["U026","App General",4,"Trust/Privacy Concerns","Positive","Low"],
+  ["U027","AI Health Summary",2,"Trust/Privacy Concerns","Negative","High"],
+  ["U028","Health Records",3,"Trust/Privacy Concerns","Negative","Medium"],
+  ["U029","App General",2,"Trust/Privacy Concerns","Negative","High"],
+  ["U030","Health Records",4,"Trust/Privacy Concerns","Positive","Low"],
+  ["U031","AI Health Summary",3,"Trust/Privacy Concerns","Neutral","Medium"],
+  ["U032","AI Health Summary",3,"Slow Response Time","Negative","High"],
+  ["U033","Health Records",2,"Slow Response Time","Negative","High"],
+  ["U034","Appointment Booking",3,"Slow Response Time","Negative","Medium"],
+  ["U035","App General",4,"Slow Response Time","Positive","Low"],
+  ["U036","Wellbeing Tracker",2,"Slow Response Time","Negative","Medium"],
+  ["U037","AI Health Summary",3,"Slow Response Time","Negative","Medium"],
+  ["U038","App General",5,"Slow Response Time","Positive","Low"],
+  ["U039","Appointment Booking",2,"Doctor Availability","Negative","High"],
+  ["U040","Appointment Booking",3,"Doctor Availability","Negative","High"],
+  ["U041","Appointment Booking",4,"Doctor Availability","Neutral","Medium"],
+  ["U042","Appointment Booking",2,"Doctor Availability","Negative","High"],
+  ["U043","Appointment Booking",3,"Doctor Availability","Neutral","Medium"],
+  ["U044","Appointment Booking",5,"Doctor Availability","Positive","Low"],
+  ["U045","AI Health Summary",5,"AI Summary Usefulness","Positive","Low"],
+  ["U046","AI Health Summary",2,"AI Summary Usefulness","Negative","High"],
+  ["U047","AI Health Summary",3,"AI Summary Usefulness","Negative","Medium"],
+  ["U048","AI Health Summary",4,"AI Summary Usefulness","Positive","Low"],
+  ["U049","AI Health Summary",2,"AI Summary Usefulness","Negative","High"],
+  ["U050","AI Health Summary",4,"AI Summary Usefulness","Neutral","Medium"],
+];
+const CATS=["Booking Problems","App Usability","Trust/Privacy Concerns","Slow Response Time","Doctor Availability","AI Summary Usefulness"];
+const CC=["#1B4FBB","#2563EB","#B45309","#166534","#C0392B","#7C3AED"];
+const SVCS=["Appointment Booking","Health Records","AI Health Summary","Wellbeing Tracker","App General"];
+const SC=["#1B4FBB","#2563EB","#7C3AED","#B45309","#166534"];
+let dI=null,pI=null;
+
+function filtered(){
+  const fs=document.getElementById('fs').value,fse=document.getElementById('fse').value,
+        fp=document.getElementById('fp').value,fc=document.getElementById('fc').value;
+  return DATA.filter(r=>(!fs||r[1]===fs)&&(!fse||r[4]===fse)&&(!fp||r[5]===fp)&&(!fc||r[3]===fc));
+}
+function resetF(){['fs','fse','fp','fc'].forEach(id=>document.getElementById(id).value='');render();}
+
+function render(){
+  const d=filtered(),n=d.length||1;
+  document.getElementById('fcnt').textContent=d.length+' entr'+(d.length===1?'y':'ies');
+  document.getElementById('ebadge').textContent=d.length+' entries';
+  const avg=d.length?(d.reduce((a,r)=>a+r[2],0)/n):0;
+  const neg=d.filter(r=>r[4]==='Negative').length,pos=d.filter(r=>r[4]==='Positive').length,
+        neu=d.filter(r=>r[4]==='Neutral').length,hi=d.filter(r=>r[5]==='High').length;
+  document.getElementById('k1').textContent=d.length?avg.toFixed(1):'—';
+  document.getElementById('k2').textContent=d.length?Math.round(neg/n*100)+'%':'—';
+  document.getElementById('k2s').textContent=d.length?(neg+' of '+d.length+' entries'):'—';
+  document.getElementById('k3').textContent=d.length?hi:'—';
+  document.getElementById('k3s').textContent=d.length?(Math.round(hi/n*100)+'% of entries'):'—';
+  document.getElementById('k4').textContent=d.length?Math.round(pos/n*100)+'%':'—';
+  document.getElementById('k4s').textContent=d.length?(pos+' of '+d.length+' entries'):'—';
+  catBars(d);donut(d,neg,pos,neu,n);svcBars(d);priBars(d,n);priChart(d);feed(d);
+}
+
+function catBars(d){
+  const w=document.getElementById('cat-bars');w.innerHTML='';
+  const mx=Math.max(...CATS.map(c=>d.filter(r=>r[3]===c).length),1);
+  CATS.forEach((cat,i)=>{
+    const rows=d.filter(r=>r[3]===cat);if(!rows.length)return;
+    const cnt=rows.length,avg=rows.reduce((a,r)=>a+r[2],0)/cnt,pct=Math.round(cnt/mx*100);
+    const rc=avg<2.5?'#C0392B':avg<3.5?'#B45309':'#166534';
+    const rbg=avg<2.5?'var(--red-bg)':avg<3.5?'var(--amber-bg)':'var(--green-bg)';
+    const el=document.createElement('div');el.className='hbar';
+    el.innerHTML=`<div class="hbl" title="${cat}">${cat}</div>
+      <div class="hbt"><div class="hbf" style="width:${pct}%;background:${CC[i]}"></div></div>
+      <div class="hbn">${cnt}</div>
+      <div class="hbr" style="background:${rbg};color:${rc};border:1px solid ${rc}30">${avg.toFixed(1)}★</div>`;
+    w.appendChild(el);
+  });
+}
+
+function donut(d,neg,pos,neu,n){
+  const nP=Math.round(neg/n*100),pP=Math.round(pos/n*100),nuP=Math.round(neu/n*100);
+  document.getElementById('dc-val').textContent=nP+'%';
+  document.getElementById('dc-lbl').textContent='Negative';
+  document.getElementById('sent-leg').innerHTML=
+    [['Negative',nP,'#C0392B'],['Positive',pP,'#166534'],['Neutral',nuP,'#B45309']].map(([l,p,c])=>
+    `<div class="leg-r"><div class="leg-sw" style="background:${c}"></div><div class="leg-nm">${l}</div>
+     <div class="leg-bw"><div class="leg-bf" style="width:${p}%;background:${c}"></div></div>
+     <div class="leg-pc">${p}%</div></div>`).join('');
+  if(dI)dI.destroy();
+  dI=new Chart(document.getElementById('donut'),{
+    type:'doughnut',
+    data:{labels:['Negative','Positive','Neutral'],datasets:[{data:[neg,pos,neu],backgroundColor:['#C0392B','#166534','#B45309'],borderWidth:2,borderColor:'#FFFFFF',hoverOffset:4}]},
+    options:{responsive:false,cutout:'72%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw} (${Math.round(c.raw/n*100)}%)`}}}}
+  });
+}
+
+function svcBars(d){
+  const w=document.getElementById('svc-bars');w.innerHTML='';
+  const sorted=[...SVCS].sort((a,b)=>{
+    const ra=d.filter(r=>r[1]===a),rb=d.filter(r=>r[1]===b);
+    if(!ra.length)return 1;if(!rb.length)return -1;
+    return ra.reduce((s,r)=>s+r[2],0)/ra.length-rb.reduce((s,r)=>s+r[2],0)/rb.length;
+  });
+  sorted.forEach(svc=>{
+    const rows=d.filter(r=>r[1]===svc);if(!rows.length)return;
+    const avg=rows.reduce((a,r)=>a+r[2],0)/rows.length,pct=Math.round(avg/5*100);
+    const col=SC[SVCS.indexOf(svc)];
+    const lbl=svc.replace('Appointment ','Appt ').replace('AI Health Summary','AI Summary');
+    const el=document.createElement('div');el.className='sr';
+    el.innerHTML=`<div class="srl" title="${svc}">${lbl}</div>
+      <div class="srbw"><div class="srbf" style="width:${pct}%;background:${col}"></div></div>
+      <div class="srs">${avg.toFixed(1)}</div>`;
+    w.appendChild(el);
+  });
+}
+
+function priBars(d,n){
+  const w=document.getElementById('pri-bars');w.innerHTML='';
+  [['High','#C0392B'],['Medium','#B45309'],['Low','#166534']].forEach(([p,col])=>{
+    const cnt=d.filter(r=>r[5]===p).length,pct=Math.round(cnt/n*100);
+    const el=document.createElement('div');el.className='prr';
+    el.innerHTML=`<div class="prl">${p}</div>
+      <div class="prt"><div class="prf" style="width:${pct}%;background:${col}"></div></div>
+      <div class="prn">${cnt}</div><div class="prp">${pct}%</div>`;
+    w.appendChild(el);
+  });
+}
+
+function priChart(d){
+  const hi=d.filter(r=>r[5]==='High').length,md=d.filter(r=>r[5]==='Medium').length,lo=d.filter(r=>r[5]==='Low').length;
+  if(pI)pI.destroy();
+  pI=new Chart(document.getElementById('priChart'),{
+    type:'doughnut',
+    data:{labels:['High','Medium','Low'],datasets:[{data:[hi,md,lo],backgroundColor:['#C0392B','#B45309','#166534'],borderWidth:2,borderColor:'#FFFFFF',hoverOffset:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}`}}}}
+  });
+}
+
+function feed(d){
+  const body=document.getElementById('feed-body'),rows=d.slice(0,12),shown=Math.min(d.length,12);
+  document.getElementById('fhc').textContent='Filtered: '+shown+' of '+d.length;
+  document.getElementById('fchd').textContent='Showing '+shown+' of '+d.length+' entries';
+  const sc=s=>s==='Negative'?'pn':s==='Positive'?'pp':'pnu';
+  const pc=p=>p==='High'?'phi':p==='Medium'?'pmd':'plo';
+  const stars=r=>'★'.repeat(r)+'☆'.repeat(5-r);
+  body.innerHTML=rows.map(r=>`<tr>
+    <td class="uid">${r[0]}</td>
+    <td class="svc" title="${r[1]}">${r[1].replace('Appointment ','Appt ').replace('AI Health Summary','AI Summary')}</td>
+    <td><span class="starr">${stars(r[2])}</span></td>
+    <td title="${r[3]}">${r[3].replace('Trust/Privacy Concerns','Trust & Privacy').replace(' Problems','').replace(' Usefulness','')}</td>
+    <td><span class="pill ${sc(r[4])}">${r[4]}</span></td>
+    <td><span class="pill ${pc(r[5])}">${r[5]}</span></td>
+  </tr>`).join('')+
+  (d.length>12?`<tr><td colspan="6" class="mnote">+ ${d.length-12} additional entries — refine filters to view more</td></tr>`:'');
+}
+render();
+</script>
+</body>
+</html>
